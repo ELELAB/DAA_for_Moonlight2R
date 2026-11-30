@@ -26,7 +26,7 @@ conda activate ../DAA_py_env
 ```
 Run the analysis 
 ```bash 
-python limma.py -m "abundance_matrix.csv" -s "sample_labels.csv" -c "cancer type short name"
+python limma.py -i "abundance_matrix.csv" -s "sample_labels.csv" -c "cancer type short name"
 ```
 ## Input preparation
 If you have downloaded the data from the CPTAC Data Portal through the pyhton API and using the script [cptac_data_access.py](../cptac_data_access/cptac_data_access.py), you should be able to run the Differential Abundance Analysis using the files produced by the script. 

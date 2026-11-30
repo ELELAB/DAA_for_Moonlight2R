@@ -46,17 +46,34 @@ def run_limma(matrix, groups, contrast_labels):
     '''
     # get the contrast labels to identify the group conditions and estimate the difference
     contrast_lab_1, contrast_lab_2 = contrast_labels[0], contrast_labels[1]
-    labels = groups["Label_Group"].astype(str).to_numpy()
+    # match each sample of the matrix to its label using Sample_ID
+    if "Sample_ID" not in groups.columns:
+        sys.exit("The sample labels file must contain a Sample_ID column")
+    sample_ids = groups["Sample_ID"].astype(str)
+    # exit if any sample ID is exactly duplicated because Sample ID must be unique
+    if sample_ids.duplicated().any():
+        duplicated_ids = sorted(sample_ids[sample_ids.duplicated()].unique())
+        sys.exit(f"Duplicate Sample_ID values in the sample labels file: {', '.join(duplicated_ids)}")
+    matrix_samples = matrix.columns.astype(str)
+    no_label = sorted(set(matrix_samples) - set(sample_ids))
+    if no_label:
+        sys.exit(f"{len(no_label)} samples of the matrix have no label in the sample labels file: "
+                 f"{', '.join(no_label)}")
+    not_in_matrix = sorted(set(sample_ids) - set(matrix_samples))
+    if not_in_matrix:
+        print(f"{len(not_in_matrix)} samples of the labels file are not in the matrix and are ignored: "
+              f"{', '.join(not_in_matrix)}")
 
+    labels = (groups.assign(Sample_ID=sample_ids)
+                    .set_index("Sample_ID")
+                    .loc[matrix_samples, "Label_Group"]
+                    .astype(str)
+                    .to_numpy())
+    
     if not (contrast_lab_1 in labels and contrast_lab_2 in labels):
         sys.exit("The specified labels for the contrast matrix design do not correspond to the "
                  "actual labels assigned to the samples. Please check labels definition and "
                  "specify them accordingly")
-
-    # labels are assigned to the samples by row order
-    if len(labels) != matrix.shape[1]:
-        sys.exit(f"The matrix has {matrix.shape[1]} samples but the labels file has "
-                 f"{len(labels)} rows")
     
     # check that the input sample labels exactly match the specified ones in the contrast label definition
     # and no other label is reported
@@ -148,7 +165,7 @@ parser.add_argument("-i", "--input_matrix",
 parser.add_argument("-s", "--sample_labels",
                     type=str,
                     required=True,
-                    help="A csv file containing for each sample, its group/condition label")
+                    help="A csv file with a Sample_ID column (matching the sample columns of the matrix) and a Label_Group column")
 parser.add_argument("-d", "--design_contrast",
                     type=str,
                     default="T-N",

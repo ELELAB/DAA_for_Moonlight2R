@@ -19,7 +19,7 @@ git clone https://github.com/ELELAB/DAA_for_Moonlight2R.git
 module load conda
 conda env create --prefix ./DAA_py_env -f environment-python.yml
 ```
-- Activate one environment at time to run the python script for proteomic data access [cptac_data_access.py](/cptac_data_access/cptac_data_access.py) and the R script for DAA analysis [limma.R](/DAA_limma/limma.R). 
+- Activate the python environment to run the script for proteomic data access [cptac_data_access.py](/cptac_data_access/cptac_data_access.py) and the script for DAA analysis [limma.py](/DAA_limma/limma.py). 
 You can check if the two have environments have been created successfully as follows:
 ```bash 
 module load conda
